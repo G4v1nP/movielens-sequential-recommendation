@@ -1,0 +1,31 @@
+/Users/panjiawei/Documents/深度学习实验/期末小组作业/movielens-sequential-recommendation/src/seqrec/trainer.py:149: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:219.)
+  users = torch.from_numpy(cand["user_idx"].to_numpy(dtype=np.int64))
+[FusionLSTM] epoch 01 loss 0.3295 val_auc 0.8489 val_ndcg 0.3437 (13.9s)
+[FusionLSTM] epoch 02 loss 0.2822 val_auc 0.8786 val_ndcg 0.4097 (12.6s)
+[FusionLSTM] epoch 03 loss 0.2465 val_auc 0.9026 val_ndcg 0.4877 (15.2s)
+[FusionLSTM] epoch 04 loss 0.2215 val_auc 0.9112 val_ndcg 0.5183 (14.8s)
+[FusionLSTM] epoch 05 loss 0.2076 val_auc 0.9156 val_ndcg 0.5335 (14.4s)
+[FusionLSTM] epoch 06 loss 0.1956 val_auc 0.9161 val_ndcg 0.5259 (14.3s)
+[FusionLSTM] epoch 07 loss 0.1872 val_auc 0.9182 val_ndcg 0.5308 (14.4s)
+[FusionLSTM] epoch 08 loss 0.1787 val_auc 0.9180 val_ndcg 0.5357 (14.5s)
+[FusionLSTM] epoch 09 loss 0.1706 val_auc 0.9174 val_ndcg 0.5297 (14.5s)
+[FusionLSTM] epoch 10 loss 0.1647 val_auc 0.9181 val_ndcg 0.5373 (14.2s)
+[FusionLSTM] epoch 11 loss 0.1587 val_auc 0.9185 val_ndcg 0.5365 (14.5s)
+[FusionLSTM] epoch 12 loss 0.1533 val_auc 0.9207 val_ndcg 0.5467 (13.1s)
+[FusionLSTM] epoch 13 loss 0.1485 val_auc 0.9201 val_ndcg 0.5394 (11.1s)
+[FusionLSTM] epoch 14 loss 0.1446 val_auc 0.9196 val_ndcg 0.5425 (10.4s)
+[FusionLSTM] epoch 15 loss 0.1388 val_auc 0.9161 val_ndcg 0.5364 (10.2s)
+[FusionLSTM] epoch 16 loss 0.1359 val_auc 0.9191 val_ndcg 0.5537 (10.2s)
+[FusionLSTM] epoch 17 loss 0.1332 val_auc 0.9200 val_ndcg 0.5510 (10.3s)
+[FusionLSTM] epoch 18 loss 0.1308 val_auc 0.9184 val_ndcg 0.5399 (12.8s)
+[FusionLSTM] epoch 19 loss 0.1275 val_auc 0.9184 val_ndcg 0.5519 (11.2s)
+[FusionLSTM] epoch 20 loss 0.1252 val_auc 0.9184 val_ndcg 0.5480 (10.8s)
+[FusionLSTM] epoch 21 loss 0.1220 val_auc 0.9153 val_ndcg 0.5373 (10.4s)
+[FusionLSTM] early stop at epoch 21 (best epoch 16)
+[FusionLSTM] best epoch 16 | TEST AUC 0.9123 MAP@10 0.4384 NDCG@10 0.5222 HR@10 0.7869 | 272s
+     model  params  best_epoch  val_auc  val_map@10  val_ndcg@10  test_auc  test_auc_global  test_map@10  test_ndcg@10  test_hr@10  elapsed_s
+       MLP  347329          25 0.885544    0.366220     0.446344  0.882497         0.894853     0.356911      0.439901    0.704918       51.0
+     CNN1D  651832          28 0.898063    0.388518     0.470258  0.886703         0.904181     0.373393      0.456687    0.724590      519.7
+      LSTM  662104          28 0.905779    0.450250     0.523923  0.895082         0.905445     0.412864      0.497353    0.765574      627.5
+    SASRec  697560           8 0.899056    0.406956     0.485533  0.890744         0.911991     0.394959      0.474709    0.727869      606.4
+FusionLSTM  673368          16 0.919142    0.477422     0.553680  0.912287         0.923320     0.438422      0.522231    0.786885      272.1

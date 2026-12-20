@@ -1,0 +1,36 @@
+token space: 64 clusters, vocab 640, cluster sizes min/median/max 53/129/365 (0.6s)
+[GAN] step 0001 D 1.391 G 12.128 D(real) 0.471 D(fake) 0.472 marg 5.695
+[GAN] step 0100 D 1.381 G 12.079 D(real) 0.500 D(fake) 0.497 marg 5.695
+[GAN] step 0200 D 1.377 G 12.067 D(real) 0.498 D(fake) 0.492 marg 5.696
+[GAN] step 0300 D 1.197 G 12.284 D(real) 0.576 D(fake) 0.418 marg 5.700
+[GAN] step 0400 D 1.333 G 12.238 D(real) 0.508 D(fake) 0.441 marg 5.698
+[GAN] step 0500 D 1.225 G 12.317 D(real) 0.582 D(fake) 0.444 marg 5.701
+[GAN] step 0600 D 1.169 G 12.352 D(real) 0.569 D(fake) 0.375 marg 5.704
+[GAN] step 0700 D 1.076 G 12.557 D(real) 0.660 D(fake) 0.399 marg 5.704
+[GAN] step 0800 D 1.011 G 12.526 D(real) 0.646 D(fake) 0.339 marg 5.710
+[GAN] step 0900 D 1.066 G 12.463 D(real) 0.711 D(fake) 0.426 marg 5.714
+[GAN] step 1000 D 1.016 G 12.904 D(real) 0.579 D(fake) 0.238 marg 5.714
+[GAN] step 1100 D 1.024 G 12.917 D(real) 0.692 D(fake) 0.396 marg 5.715
+[GAN] step 1200 D 1.059 G 12.769 D(real) 0.647 D(fake) 0.381 marg 5.719
+[GAN] step 1300 D 0.958 G 12.629 D(real) 0.621 D(fake) 0.285 marg 5.720
+[GAN] step 1400 D 1.023 G 12.691 D(real) 0.711 D(fake) 0.424 marg 5.712
+[GAN] step 1500 D 1.037 G 12.597 D(real) 0.645 D(fake) 0.373 marg 5.712
+{
+  "rating_tv_distance": 0.09542289156626507,
+  "genre_tv_distance": 0.017145022749900818,
+  "item_coverage_real": 0.3604999483524429,
+  "item_coverage_synth": 0.6232827187274042,
+  "longtail_share_real": 0.0959552495697074,
+  "longtail_share_synth": 0.1085,
+  "adjacent_repeat_real": 0.0,
+  "adjacent_repeat_synth": 0.0,
+  "intra_seq_diversity_real": 1.0,
+  "intra_seq_diversity_synth": 1.0,
+  "n_synth_sequences": 2000,
+  "n_clusters": 64,
+  "vocab": 640,
+  "gan_steps": 1500,
+  "n_synth_requested": 2000,
+  "elapsed_s": 463.7
+}
+saved GAN artifacts to /Users/panjiawei/Documents/深度学习实验/期末小组作业/movielens-sequential-recommendation/results

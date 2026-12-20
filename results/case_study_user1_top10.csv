@@ -1,0 +1,11 @@
+rank,movieId,title,genres,pred_score
+1,1101,Top Gun (1986),Action|Romance,4.341
+2,3863,"Cell, The (2000)",Drama|Horror|Thriller,4.274
+3,3755,"Perfect Storm, The (2000)",Drama|Thriller,4.13
+4,4571,Bill & Ted's Excellent Adventure (1989),Adventure|Comedy|Sci-Fi,3.889
+5,3994,Unbreakable (2000),Drama|Sci-Fi,3.862
+6,1302,Field of Dreams (1989),Children|Drama|Fantasy,3.839
+7,2421,"Karate Kid, Part II, The (1986)",Action|Adventure|Drama,3.834
+8,2411,Rocky IV (1985),Action|Drama,3.745
+9,2393,Star Trek: Insurrection (1998),Action|Drama|Romance|Sci-Fi,3.723
+10,1968,"Breakfast Club, The (1985)",Comedy|Drama,3.72

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Generated data / checkpoints (reproducible via scripts)
+data/processed/
+results/models/
+results/scores/
+results/gan_synth.npz
+
+# Local LaTeX / office temp files
+*.tmp
+~$*.docx
+
+# Raw MovieLens CSVs are downloaded via the README instructions
+data/raw/*.csv

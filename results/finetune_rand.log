@@ -1,0 +1,15 @@
+[LSTM+Rand+FT] initialised from LSTM+Rand
+/Users/panjiawei/Documents/深度学习实验/期末小组作业/movielens-sequential-recommendation/src/seqrec/trainer.py:149: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:219.)
+  users = torch.from_numpy(cand["user_idx"].to_numpy(dtype=np.int64))
+[LSTM+Rand+FT] epoch 01 loss 0.1366 val_auc 0.9066 val_ndcg 0.5097 (9.5s)
+[LSTM+Rand+FT] epoch 02 loss 0.1296 val_auc 0.9077 val_ndcg 0.5114 (9.7s)
+[LSTM+Rand+FT] epoch 03 loss 0.1247 val_auc 0.9080 val_ndcg 0.5101 (10.0s)
+[LSTM+Rand+FT] epoch 04 loss 0.1229 val_auc 0.9093 val_ndcg 0.5159 (9.5s)
+[LSTM+Rand+FT] epoch 05 loss 0.1201 val_auc 0.9085 val_ndcg 0.5139 (9.2s)
+[LSTM+Rand+FT] epoch 06 loss 0.1181 val_auc 0.9084 val_ndcg 0.5107 (9.4s)
+[LSTM+Rand+FT] epoch 07 loss 0.1164 val_auc 0.9087 val_ndcg 0.5100 (9.4s)
+[LSTM+Rand+FT] epoch 08 loss 0.1147 val_auc 0.9085 val_ndcg 0.5218 (9.4s)
+[LSTM+Rand+FT] epoch 09 loss 0.1128 val_auc 0.9084 val_ndcg 0.5146 (9.0s)
+[LSTM+Rand+FT] epoch 10 loss 0.1121 val_auc 0.9081 val_ndcg 0.5126 (9.7s)
+[LSTM+Rand+FT] best epoch 8 | TEST AUC 0.8980 MAP@10 0.4113 NDCG@10 0.4912 HR@10 0.7443 | 97s
+{'auc': 0.8980129160457029, 'auc_std': 0.18224788390684885, 'auc_global': 0.9099658232418243, 'map@10': 0.4113413999479573, 'ndcg@10': 0.49121503120118803, 'hr@10': 0.7442622950819672, 'n_users': 610, 'n_rows': 61000}

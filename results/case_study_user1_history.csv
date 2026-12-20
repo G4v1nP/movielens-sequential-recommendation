@@ -1,0 +1,6 @@
+userId,movieId,rating,timestamp,title,genres
+1,1445,3.0,964984112,McHale's Navy (1997),Comedy|War
+1,553,5.0,964984153,Tombstone (1993),Action|Drama|Western
+1,2478,4.0,964984169,¡Three Amigos! (1986),Comedy|Western
+1,2012,4.0,964984176,Back to the Future Part III (1990),Adventure|Comedy|Sci-Fi|Western
+1,2492,4.0,965719662,20 Dates (1998),Comedy|Romance

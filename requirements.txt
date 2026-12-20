@@ -1,0 +1,13 @@
+# Core runtime (tested with Python 3.13, torch 2.14.1)
+torch>=2.2
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.8
+tqdm>=4.66
+
+# Notebook execution / export (optional for training scripts)
+nbformat>=5.10
+nbclient>=0.10
+ipykernel>=6.29
