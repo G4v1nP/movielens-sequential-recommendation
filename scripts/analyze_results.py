@@ -92,19 +92,20 @@ def main():
         per_user_metrics[m] = pu
         meta = pd.DataFrame({"user_idx": np.arange(ds.n_users), "bucket": buckets, "tied": tied})
         dfp = meta.merge(pu, on="user_idx", how="inner")
+        # Keep six decimals so that downstream tables never double-round.
         for b in ["0", "1-4", "5-19", "20+", "all"]:
             sub = dfp if b == "all" else dfp[dfp["bucket"] == b]
             slice_rows.append({"model": m, "bucket": b, "n_users": len(sub),
-                               "auc": round(sub["auc"].mean(), 4),
-                               "map@10": round(sub["map"].mean(), 4),
-                               "ndcg@10": round(sub["ndcg"].mean(), 4)})
+                               "auc": round(sub["auc"].mean(), 6),
+                               "map@10": round(sub["map"].mean(), 6),
+                               "ndcg@10": round(sub["ndcg"].mean(), 6)})
         # tied vs non-tied split
         for flag in (True, False):
             sub = dfp[dfp["tied"] == flag]
             slice_rows.append({"model": m, "bucket": "tied" if flag else "untied", "n_users": len(sub),
-                               "auc": round(sub["auc"].mean(), 4),
-                               "map@10": round(sub["map"].mean(), 4),
-                               "ndcg@10": round(sub["ndcg"].mean(), 4)})
+                               "auc": round(sub["auc"].mean(), 6),
+                               "map@10": round(sub["map"].mean(), 6),
+                               "ndcg@10": round(sub["ndcg"].mean(), 6)})
 
     summary = pd.DataFrame(rows).sort_values("test_ndcg@10", ascending=False)
     summary.to_csv(config.RESULTS_DIR / "analysis_summary.csv", index=False)

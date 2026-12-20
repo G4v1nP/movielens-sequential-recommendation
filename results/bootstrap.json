@@ -1,162 +1,162 @@
 {
   "CNN1D": {
     "auc": {
-      "diff": 0.00421,
-      "ci_low": -0.00538,
-      "ci_high": 0.01346,
-      "p_value": 0.3812
+      "diff": 2e-05,
+      "ci_low": -0.00894,
+      "ci_high": 0.00894,
+      "p_value": 0.9924
     },
     "map@10": {
-      "diff": 0.01648,
-      "ci_low": -0.00746,
-      "ci_high": 0.0405,
-      "p_value": 0.1808
+      "diff": -0.01079,
+      "ci_low": -0.03642,
+      "ci_high": 0.01408,
+      "p_value": 0.4148
     },
     "ndcg@10": {
-      "diff": 0.01679,
-      "ci_low": -0.00531,
-      "ci_high": 0.03878,
-      "p_value": 0.1384
+      "diff": -0.00851,
+      "ci_low": -0.03179,
+      "ci_high": 0.01463,
+      "p_value": 0.456
     }
   },
   "FusionLSTM": {
     "auc": {
-      "diff": 0.02979,
-      "ci_low": 0.01966,
-      "ci_high": 0.04022,
+      "diff": 0.0256,
+      "ci_low": 0.01605,
+      "ci_high": 0.03496,
       "p_value": 0.0
     },
     "map@10": {
-      "diff": 0.08151,
-      "ci_low": 0.05413,
-      "ci_high": 0.1097,
+      "diff": 0.05424,
+      "ci_low": 0.02678,
+      "ci_high": 0.08154,
       "p_value": 0.0
     },
     "ndcg@10": {
-      "diff": 0.08233,
-      "ci_low": 0.0578,
-      "ci_high": 0.10736,
+      "diff": 0.05703,
+      "ci_low": 0.03255,
+      "ci_high": 0.08141,
       "p_value": 0.0
     }
   },
   "LSTM+GAN+FT": {
     "auc": {
-      "diff": 0.01212,
-      "ci_low": -0.00032,
-      "ci_high": 0.02484,
-      "p_value": 0.0556
+      "diff": 0.00793,
+      "ci_low": -0.00394,
+      "ci_high": 0.01989,
+      "p_value": 0.1808
     },
     "map@10": {
-      "diff": 0.06452,
-      "ci_low": 0.03706,
-      "ci_high": 0.09293,
-      "p_value": 0.0
+      "diff": 0.03725,
+      "ci_low": 0.00991,
+      "ci_high": 0.06497,
+      "p_value": 0.0036
     },
     "ndcg@10": {
-      "diff": 0.06012,
-      "ci_low": 0.03536,
-      "ci_high": 0.08492,
-      "p_value": 0.0
+      "diff": 0.03482,
+      "ci_low": 0.01105,
+      "ci_high": 0.05885,
+      "p_value": 0.0036
     }
   },
   "LSTM+GAN": {
     "auc": {
-      "diff": 0.00854,
-      "ci_low": -0.00316,
-      "ci_high": 0.02,
-      "p_value": 0.146
+      "diff": 0.00436,
+      "ci_low": -0.00652,
+      "ci_high": 0.01495,
+      "p_value": 0.442
     },
     "map@10": {
-      "diff": 0.03951,
-      "ci_low": 0.01125,
-      "ci_high": 0.06733,
-      "p_value": 0.0028
+      "diff": 0.01224,
+      "ci_low": -0.01607,
+      "ci_high": 0.03939,
+      "p_value": 0.402
     },
     "ndcg@10": {
-      "diff": 0.03796,
-      "ci_low": 0.01279,
-      "ci_high": 0.06309,
-      "p_value": 0.0012
+      "diff": 0.01266,
+      "ci_low": -0.0118,
+      "ci_high": 0.03697,
+      "p_value": 0.3232
     }
   },
   "LSTM+Rand+FT": {
     "auc": {
-      "diff": 0.01552,
-      "ci_low": 0.00336,
-      "ci_high": 0.02789,
-      "p_value": 0.0088
+      "diff": 0.01133,
+      "ci_low": -0.00013,
+      "ci_high": 0.0226,
+      "p_value": 0.0524
     },
     "map@10": {
-      "diff": 0.05443,
-      "ci_low": 0.02775,
-      "ci_high": 0.08116,
-      "p_value": 0.0
+      "diff": 0.02716,
+      "ci_low": -0.00072,
+      "ci_high": 0.05435,
+      "p_value": 0.0568
     },
     "ndcg@10": {
-      "diff": 0.05131,
-      "ci_low": 0.02698,
-      "ci_high": 0.0748,
-      "p_value": 0.0
+      "diff": 0.02602,
+      "ci_low": 0.00173,
+      "ci_high": 0.05054,
+      "p_value": 0.0364
     }
   },
   "LSTM+Rand": {
     "auc": {
-      "diff": 0.01096,
-      "ci_low": -0.00012,
-      "ci_high": 0.02176,
-      "p_value": 0.0516
+      "diff": 0.00677,
+      "ci_low": -0.00351,
+      "ci_high": 0.01672,
+      "p_value": 0.1908
     },
     "map@10": {
-      "diff": 0.04979,
-      "ci_low": 0.02391,
-      "ci_high": 0.07579,
-      "p_value": 0.0
+      "diff": 0.02252,
+      "ci_low": -0.00464,
+      "ci_high": 0.04837,
+      "p_value": 0.0988
     },
     "ndcg@10": {
-      "diff": 0.04831,
-      "ci_low": 0.02463,
-      "ci_high": 0.07157,
-      "p_value": 0.0
+      "diff": 0.02301,
+      "ci_low": -0.00063,
+      "ci_high": 0.04634,
+      "p_value": 0.0596
     }
   },
   "LSTM": {
     "auc": {
-      "diff": 0.01258,
-      "ci_low": 0.00108,
-      "ci_high": 0.02418,
-      "p_value": 0.0348
+      "diff": 0.0084,
+      "ci_low": -0.00258,
+      "ci_high": 0.01911,
+      "p_value": 0.1272
     },
     "map@10": {
-      "diff": 0.05595,
-      "ci_low": 0.02804,
-      "ci_high": 0.08366,
-      "p_value": 0.0
+      "diff": 0.02869,
+      "ci_low": 0.00042,
+      "ci_high": 0.05621,
+      "p_value": 0.0456
     },
     "ndcg@10": {
-      "diff": 0.05745,
-      "ci_low": 0.03194,
-      "ci_high": 0.08262,
-      "p_value": 0.0
+      "diff": 0.03216,
+      "ci_low": 0.00734,
+      "ci_high": 0.05669,
+      "p_value": 0.0084
     }
   },
   "SASRec": {
     "auc": {
-      "diff": 0.00825,
-      "ci_low": -0.00156,
-      "ci_high": 0.01783,
-      "p_value": 0.1004
+      "diff": 0.00406,
+      "ci_low": -0.00543,
+      "ci_high": 0.0135,
+      "p_value": 0.3844
     },
     "map@10": {
-      "diff": 0.03805,
-      "ci_low": 0.01167,
-      "ci_high": 0.06327,
-      "p_value": 0.0048
+      "diff": 0.01078,
+      "ci_low": -0.01418,
+      "ci_high": 0.0355,
+      "p_value": 0.4048
     },
     "ndcg@10": {
-      "diff": 0.03481,
-      "ci_low": 0.0109,
-      "ci_high": 0.05802,
-      "p_value": 0.004
+      "diff": 0.00951,
+      "ci_low": -0.01321,
+      "ci_high": 0.03182,
+      "p_value": 0.4256
     }
   }
 }

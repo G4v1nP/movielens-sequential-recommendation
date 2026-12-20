@@ -1,0 +1,27 @@
+MLP {'model': 'MLP', 'full_hr@10': 0.059, 'full_map@10': 0.0123, 'full_ndcg@10': 0.0228, 'median_rank': 278}
+CNN1D {'model': 'CNN1D', 'full_hr@10': 0.0426, 'full_map@10': 0.0143, 'full_ndcg@10': 0.0208, 'median_rank': 300}
+LSTM {'model': 'LSTM', 'full_hr@10': 0.0656, 'full_map@10': 0.0187, 'full_ndcg@10': 0.0294, 'median_rank': 240}
+SASRec {'model': 'SASRec', 'full_hr@10': 0.0541, 'full_map@10': 0.0176, 'full_ndcg@10': 0.026, 'median_rank': 266}
+FusionLSTM {'model': 'FusionLSTM', 'full_hr@10': 0.0541, 'full_map@10': 0.0147, 'full_ndcg@10': 0.0238, 'median_rank': 203}
+LSTM+GAN+FT {'model': 'LSTM+GAN+FT', 'full_hr@10': 0.0689, 'full_map@10': 0.0235, 'full_ndcg@10': 0.0338, 'median_rank': 233}
+
+User 1 history tail:
+                             title                          genres  rating
+              McHale's Navy (1997)                      Comedy|War     3.0
+                  Tombstone (1993)            Action|Drama|Western     5.0
+             ¡Three Amigos! (1986)                  Comedy|Western     4.0
+Back to the Future Part III (1990) Adventure|Comedy|Sci-Fi|Western     4.0
+                   20 Dates (1998)                  Comedy|Romance     4.0
+
+User 1 Fusion-LSTM Top-10 (full catalogue):
+ rank                                   title                      genres  pred_score
+    1                          Top Gun (1986)              Action|Romance       4.341
+    2                        Cell, The (2000)       Drama|Horror|Thriller       4.274
+    3               Perfect Storm, The (2000)              Drama|Thriller       4.130
+    4 Bill & Ted's Excellent Adventure (1989)     Adventure|Comedy|Sci-Fi       3.889
+    5                      Unbreakable (2000)                Drama|Sci-Fi       3.862
+    6                  Field of Dreams (1989)      Children|Drama|Fantasy       3.839
+    7         Karate Kid, Part II, The (1986)      Action|Adventure|Drama       3.834
+    8                         Rocky IV (1985)                Action|Drama       3.745
+    9          Star Trek: Insurrection (1998) Action|Drama|Romance|Sci-Fi       3.723
+   10              Breakfast Club, The (1985)                Comedy|Drama       3.720

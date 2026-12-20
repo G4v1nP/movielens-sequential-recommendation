@@ -2,8 +2,8 @@
 """Build the 6-page final report (.docx) from experiment artifacts.
 
 Layout follows the course baseline used in labs 1-3: US Letter, 1.25in left/right
-and 1.0in top/bottom margins, 10.5pt body text with 14pt at-least line spacing,
-SimSun + Times New Roman, three-line tables, captions below figures.
+and 1.0in top/bottom margins, 10.5pt body text with 13pt exact line spacing,
+SimSun + Times New Roman, three-line tables, captions below figures, page numbers.
 """
 
 from __future__ import annotations
@@ -57,6 +57,7 @@ FT_RAND = load_metrics("LSTM+Rand+FT") if (RES / "metrics_LSTM+Rand+FT.json").ex
 EDA = json.loads((RES / "eda_stats.json").read_text())
 SLICES = pd.read_csv(RES / "slice_metrics.csv")
 FULL = pd.read_csv(RES / "full_catalog_metrics.csv").set_index("model") if (RES / "full_catalog_metrics.csv").exists() else None
+EQC = json.loads((RES / "gan_equal_count.json").read_text()) if (RES / "gan_equal_count.json").exists() else None
 
 
 # ---------------------------------------------------------------------------
@@ -213,6 +214,9 @@ def add_table(doc, caption, data, widths, font_size=10.0, header_bold=True):
     tbl.autofit = False
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     style_table_props(tbl, sum(widths))
+    # LibreOffice honours the table grid, Word honours cell widths: set both.
+    for grid_col, w in zip(tbl._tbl.tblGrid.gridCol_lst, widths):
+        grid_col.set(qn("w:w"), str(int(w * 1440)))
     for row in tbl.rows:
         for cell, w in zip(row.cells, widths):
             cell.width = Inches(w)
@@ -275,11 +279,11 @@ def blocks():
               [["项目", "数值", "项目", "数值"],
                ["评分记录", f"{EDA['n_ratings']:,}", "用户／有评分电影", f"{EDA['n_users']}／{EDA['n_items_rated']:,}"],
                ["评分均值±标准差", "3.50±1.04", "用户-电影矩阵密度", f"{EDA['matrix_density']:.2f}%"],
-               ["每用户评分 中位数（范围）", f"{EDA['ratings_per_user_median']}（20–2,698）", "每电影评分 中位数（最大）", "3（329）"],
+               ["每用户评分中位数", f"{EDA['ratings_per_user_median']}（20–2,698）", "每电影评分中位数", "3（329）"],
                ["评分不足5条的电影", f"{EDA['items_with_lt5_ratings']:,}（{EDA['items_with_lt5_share']:.1f}%）", "时间跨度", "1996–2018"],
                ["训练／验证／测试", "99,616／610／610", "下一项训练样本", f"{EDA['train_samples_next_item']:,}"]],
               [1.55, 1.55, 1.45, 1.40], 9.5))
-    B.append(("p", "验证与测试各构造一份固定候选表，每户1个正样本加99个均匀抽样负样本，负样本排除该用户在训练、验证、测试中全部互动；所有模型共用同一候选表，测试指标只在验证集选定最佳轮次后计算一次。训练统一用Adam[10]，学习率1e-3，权重衰减1e-5，batch为256（MLP为1024），每正样本配4个负样本，最大序列长度50，验证集NDCG@10早停（耐心5轮），随机种子42，在Apple M3的MPS上训练。"))
+    B.append(("p", "验证与测试各构造一份固定候选表，每位用户1个正样本加99个均匀抽样负样本，负样本排除该用户在训练、验证、测试中全部互动；所有模型共用同一候选表，测试指标只在验证集选定最佳轮次后计算一次。训练统一用Adam[10]，学习率1e-3，权重衰减1e-5，batch为256（MLP为1024），每正样本配4个负样本，最大序列长度50，验证集NDCG@10早停（耐心5轮；MLP的验证曲线前9轮处于平台，同样早停会在第8轮被终止，故MLP固定训练30轮取验证最优），随机种子42，在Apple M3的MPS上训练。"))
     # ---------------- 3 ----------------
     B.append(("h1", "三、模型方法"))
     B.append(("p", "图2把四个模型放在同一视图中。序列模型把电影编号和评分等级分别嵌入为64维和8维，拼成72维的事件向量；编码器输出64维用户表示h，再与候选电影的64维输出嵌入做点积得到打分。输出嵌入与输入嵌入共享权重，训练目标是1正4负的二元交叉熵，负样本从该用户训练集未出现的电影中均匀抽取。"))
@@ -310,10 +314,10 @@ def blocks():
                ["SASRec", f"{sas['params']:,}", r4(sas["val"]["ndcg@10"]), r4(sas["test"]["auc"]), r4(sas["test"]["map@10"]), r4(sas["test"]["ndcg@10"]), r4(sas["test"]["hr@10"])]],
               [0.85, 0.95, 1.02, 0.74, 0.78, 0.82, 0.74], 9.8))
     b_lstm, b_sas, b_cnn = BOOT["LSTM"], BOOT["SASRec"], BOOT["CNN1D"]
-    B.append(("p", f"LSTM在全部指标上领先：测试AUC {r4(lstm['test']['auc'])}、MAP@10 {r4(lstm['test']['map@10'])}、NDCG@10 {r4(lstm['test']['ndcg@10'])}、HR@10 {r4(lstm['test']['hr@10'])}；相对MLP，NDCG@10高{b_lstm['ndcg@10']['diff']:.4f}（配对bootstrap 95%置信区间[{b_lstm['ndcg@10']['ci_low']:.4f}, {b_lstm['ndcg@10']['ci_high']:.4f}]，p<0.001），AUC高{b_lstm['auc']['diff']:.4f}（p={b_lstm['auc']['p_value']:.3f}）。SASRec次之，NDCG@10比MLP高{b_sas['ndcg@10']['diff']:.4f}（p={b_sas['ndcg@10']['p_value']:.3f}），但AUC差异不显著（p={b_sas['auc']['p_value']:.3f}）。1D-CNN只比MLP高{b_cnn['ndcg@10']['diff']:.4f}（p={b_cnn['ndcg@10']['p_value']:.3f}），在610位用户的波动范围内不足以判定优劣。"))
+    B.append(("p", f"LSTM在四项指标上最好：测试AUC {r4(lstm['test']['auc'])}、MAP@10 {r4(lstm['test']['map@10'])}、NDCG@10 {r4(lstm['test']['ndcg@10'])}、HR@10 {r4(lstm['test']['hr@10'])}。相对MLP，NDCG@10高{b_lstm['ndcg@10']['diff']:.4f}（配对bootstrap 95%置信区间[{b_lstm['ndcg@10']['ci_low']:.4f}, {b_lstm['ndcg@10']['ci_high']:.4f}]，p={b_lstm['ndcg@10']['p_value']:.3f}），MAP@10高{b_lstm['map@10']['diff']:.4f}（p={b_lstm['map@10']['p_value']:.3f}），AUC高{b_lstm['auc']['diff']:.4f}但未达显著（p={b_lstm['auc']['p_value']:.3f}）。SASRec次之，NDCG@10比MLP高{b_sas['ndcg@10']['diff']:.4f}（p={b_sas['ndcg@10']['p_value']:.3f}），AUC与MAP@10的差异也不显著（p={b_sas['auc']['p_value']:.3f}、{b_sas['map@10']['p_value']:.3f}）。1D-CNN与MLP基本持平，AUC仅差{b_cnn['auc']['diff']:+.5f}（p={b_cnn['auc']['p_value']:.3f}），NDCG@10反而低{abs(b_cnn['ndcg@10']['diff']):.4f}（p={b_cnn['ndcg@10']['p_value']:.3f}）。可见在本数据上，一维卷积没有带来可见增益，循环结构才是更有效的序列建模方式。文中差值与bootstrap结果均由未舍入数值计算，个别末位与表内舍入值相减相差0.0001。"))
     B.append(("p", f"基线MostPop的AUC为{r4(POP['auc'])}，MAP@10与NDCG@10只有{r4(POP['map@10'])}和{r4(POP['ndcg@10'])}。正样本有六成以上是训练集20条以上评分的热门片，按流行度能把它们送进前10，却难稳定压到第1位，AP与NDCG随位置迅速衰减，只看AUC会高估非个性化方法。SASRec的global AUC为{r4(sas['test']['auc_global'])}，高于LSTM的{r4(lstm['test']['auc_global'])}，但macro AUC与NDCG@10都更低，因为global AUC混合了不同用户的候选，而主指标按用户先算后平均，更贴近每人一份Top-10的任务。"))
     B.append(("fig", "training_curves.png", 4.95, "图3四种模型的验证集NDCG@10与训练损失曲线"))
-    B.append(("p", "图3显示四条轨迹不同。MLP第10轮后进入平台，25轮升到0.4463；1D-CNN与LSTM前10轮快速上升，之后小幅改善，LSTM在第28轮达到0.5239；SASRec第8轮达到0.4855后验证指标回落，训练损失却从0.19降到0.14以下，属于典型过拟合，早停对它是必需的。"))
+    B.append(("p", f"图3显示四条轨迹不同。MLP的验证NDCG@10前9轮停在0.35附近，第10轮起随训练损失下降稳步上升，第{mlp['best_epoch']}轮达到{r4(mlp['val']['ndcg@10'])}，之后回落；若同样按耐心5轮早停，它会在第8轮被提前终止，因此MLP固定训练30轮取验证最优。1D-CNN与LSTM前10轮快速上升，之后小幅改善，LSTM在第{lstm['best_epoch']}轮达到{r4(lstm['val']['ndcg@10'])}；SASRec第{sas['best_epoch']}轮达到{r4(sas['val']['ndcg@10'])}后验证指标回落，训练损失却从0.19降到0.14以下，属于典型过拟合，早停对它是必需的。"))
 
     B.append(("h2", "4.2侧信息融合与长尾分析"))
     if FUS is not None:
@@ -328,7 +332,7 @@ def blocks():
             p_txt = (f"配对bootstrap给出的NDCG@10差值为{d_ndcg:.4f}（95%置信区间[{ex['ndcg@10']['ci_low']:.4f}, {ex['ndcg@10']['ci_high']:.4f}]，p={ex['ndcg@10']['p_value']:.3f}），"
                      f"AUC差值为{d_auc:.4f}（p={ex['auc']['p_value']:.4f}），MAP@10差值为{d_map:.4f}（p={ex['map@10']['p_value']:.3f}）。")
         B.append(("p", f"表3给出融合模型Fusion-LSTM与骨干LSTM的对比。融合后测试AUC为{r4(ft['auc'])}（{d_auc:+.4f}），MAP@10为{r4(ft['map@10'])}（{d_map:+.4f}），NDCG@10为{r4(ft['ndcg@10'])}（{d_ndcg:+.4f}），HR@10为{r4(ft['hr@10'])}（{d_hr:+.4f}）。{p_txt}两个投影层末层零初始化，参数量只多{FUS['params'] - lstm['params']:,}，最佳轮次还从28提前到{FUS['best_epoch']}，增益来自特征而非模型容量。"))
-        B.append(("table", "表3侧信息融合在测试集整体与不同流行度分桶上的结果",
+        B.append(("table", "表3侧信息融合在测试集整体与按测试目标训练评分条数分桶上的结果",
                   [["模型", "AUC", "MAP@10", "NDCG@10", "HR@10", "NDCG 1–4", "NDCG 5–19", "NDCG 20+"],
                    ["LSTM", r4(lstm["test"]["auc"]), r4(lstm["test"]["map@10"]), r4(lstm["test"]["ndcg@10"]), r4(lstm["test"]["hr@10"]),
                     f"{sl('LSTM', '1-4'):.3f}", f"{sl('LSTM', '5-19'):.3f}", f"{sl('LSTM', '20+'):.3f}"],
@@ -336,18 +340,17 @@ def blocks():
                     f"{sl('FusionLSTM', '1-4'):.3f}", f"{sl('FusionLSTM', '5-19'):.3f}", f"{sl('FusionLSTM', '20+'):.3f}"],
                    ["差值", f"{d_auc:+.4f}", f"{d_map:+.4f}", f"{d_ndcg:+.4f}", f"{d_hr:+.4f}",
                     f"{sl('FusionLSTM', '1-4') - sl('LSTM', '1-4'):+.3f}", f"{sl('FusionLSTM', '5-19') - sl('LSTM', '5-19'):+.3f}", f"{sl('FusionLSTM', '20+') - sl('LSTM', '20+'):+.3f}"]],
-                  [1.00, 0.58, 0.64, 0.68, 0.58, 0.84, 0.84, 0.80], 9.8))
-        B.append(("p", f"增益分布很不均匀。训练集有1–4条评分的65位用户，NDCG@10从{sl('LSTM', '1-4'):.3f}升到{sl('FusionLSTM', '1-4'):.3f}，AUC从{sl('LSTM', '1-4', 'auc'):.3f}升到{sl('FusionLSTM', '1-4', 'auc'):.3f}；5–19条的125位用户NDCG@10从{sl('LSTM', '5-19'):.3f}升到{sl('FusionLSTM', '5-19'):.3f}；20条以上的热门片差值只有{sl('FusionLSTM', '20+') - sl('LSTM', '20+'):+.3f}。没有训练评分的24部冷启动电影，两种模型NDCG@10都是0，AUC从{sl('LSTM', '0', 'auc'):.3f}降到{sl('FusionLSTM', '0', 'auc'):.3f}，并没有被救回来。原因是评分数为0时评分数、均分、标准差全为0，题材与年份成了唯一信号，而物品嵌入又是未训练的随机向量，融合层没有学会在特征缺失时退回纯内容打分。融合改善的是有少量反馈的长尾物品，离零样本冷启动还有距离。"))
-    B.append(("h2", "4.3GAN合成序列的质量与增强效果"))
-    B.append(("table", "表4GAN合成序列与真实训练序列的分布对比（真实侧取610条用户尾部窗口，合成侧取前610条）",
+                  [0.98, 0.58, 0.64, 0.78, 0.58, 0.80, 0.84, 0.78], 9.8))
+        B.append(("p", f"增益分布很不均匀。测试目标在训练集只有1–4条评分的65位用户，NDCG@10从{sl('LSTM', '1-4'):.3f}升到{sl('FusionLSTM', '1-4'):.3f}，AUC从{sl('LSTM', '1-4', 'auc'):.3f}升到{sl('FusionLSTM', '1-4', 'auc'):.3f}；目标有5–19条训练评分的125位用户NDCG@10从{sl('LSTM', '5-19'):.3f}升到{sl('FusionLSTM', '5-19'):.3f}；目标是20条以上热门片的396位用户差值只有{sl('FusionLSTM', '20+') - sl('LSTM', '20+'):+.3f}。目标在训练集没有评分的24部冷启动电影，两种模型NDCG@10都是0，AUC从{sl('LSTM', '0', 'auc'):.3f}降到{sl('FusionLSTM', '0', 'auc'):.3f}，并没有被救回来。原因是目标电影在训练集没有评分时，评分数、均分、标准差全为0，题材与年份成了唯一信号，而物品嵌入又是未训练的随机向量，融合层没有学会在特征缺失时退回纯内容打分。融合改善的是有少量反馈的长尾物品，离零样本冷启动还有距离。"))
+    B.append(("h2", "4.3 GAN合成序列的质量与增强效果"))
+    B.append(("table", "表4 GAN合成序列与真实训练序列的分布对比（真实侧取581条满20条的用户尾部窗口，合成侧取全部2000条）",
               [["指标", "真实序列", "GAN合成序列", "说明"],
                ["评分分布总变差距离", "—", f"{GAN['rating_tv_distance']:.4f}", "越小越接近"],
                ["题材分布总变差距离", "—", f"{GAN['genre_tv_distance']:.4f}", "越小越接近"],
-               ["物品覆盖率", "0.361", "0.377", "占训练集出现过物品的比例"],
                ["长尾物品占比", f"{GAN['longtail_share_real']:.4f}", f"{GAN['longtail_share_synth']:.4f}", "训练集评分≤5条"],
                ["序列内物品多样性", f"{GAN['intra_seq_diversity_real']:.3f}", f"{GAN['intra_seq_diversity_synth']:.3f}", "唯一物品数／序列长"]],
               [1.55, 1.20, 1.35, 1.85], 9.8))
-    B.append(("p", f"GAN训练从初始判别器损失1.391降到第1500步的1.037，判别器给真实序列的平均概率由0.471升到0.645，给合成序列由0.472降到0.373，双方在温和的对抗水平停住。表4与图4检查合成分布，评分与题材的总变差距离为{GAN['rating_tv_distance']:.4f}和{GAN['genre_tv_distance']:.4f}，610条合成序列覆盖训练集37.7%的物品（真实610条尾部窗口为36.1%），长尾占比{GAN['longtail_share_synth']:.4f}对{GAN['longtail_share_real']:.4f}，平均评分3.54对3.50，序列内没有重复物品。合成序列没有退化到单一模式，但这些指标只说明边际分布与多样性合理，不能证明转移顺序与真实用户一致；对词元二元组的检查发现，合成序列相邻词元的条件分布与真实序列仍有明显差距，判别器保留区分度正来源于此。"))
+    B.append(("p", f"GAN训练从初始判别器损失1.391降到第1500步的1.037，判别器给真实序列的平均概率由0.471升到0.645，给合成序列由0.472降到0.373，双方在温和的对抗水平停住。表4与图4检查合成分布，评分与题材的总变差距离为{GAN['rating_tv_distance']:.4f}和{GAN['genre_tv_distance']:.4f}，长尾占比{GAN['longtail_share_synth']:.4f}对{GAN['longtail_share_real']:.4f}，序列内没有重复物品；按等量样本对比，前610条合成序列覆盖训练集{EQC['synth610_coverage']:.1%}的物品，610位用户的真实尾部窗口为{EQC['real610_coverage']:.1%}。合成序列平均评分{EQC['synth_mean_rating']:.2f}，低于同长度真实尾部窗口的{EQC['real_tail_mean_rating']:.2f}，只接近训练集总体均值{EQC['train_mean_rating']:.2f}。合成序列没有退化到单一模式，但这些指标只说明边际分布与多样性合理，不能证明转移顺序与真实用户一致；对词元二元组的检查发现，合成序列相邻词元的条件分布与真实序列仍有明显差距，判别器保留区分度正来源于此。"))
     B.append(("fig", "gan_distributions.png", 4.7, "图4真实训练序列与GAN合成序列的评分及题材分布"))
     if AUG is not None and FT_GAN is not None:
         aug_rows = AUG.set_index("model")
@@ -375,7 +378,7 @@ def blocks():
             if ex:
                 B.append(("p", f"幅度必须说清楚。配对bootstrap下GAN预训练微调相对基线的NDCG@10差值为{ex['ndcg@10']['diff']:.4f}（95%置信区间[{ex['ndcg@10']['ci_low']:.4f}, {ex['ndcg@10']['ci_high']:.4f}]，p={ex['ndcg@10']['p_value']:.3f}），MAP@10差值{ex['map@10']['diff']:.4f}（p={ex['map@10']['p_value']:.3f}），AUC差值{ex['auc']['diff']:.4f}（p={ex['auc']['p_value']:.3f}），都不显著；相对随机预训练微调的NDCG@10差值{exr.get('ndcg@10', {}).get('diff', 0):.4f}（p={exr.get('ndcg@10', {}).get('p_value', 1):.3f}）。因此更准确的说法是，GAN增强在两阶段训练下给出了一致为正但幅度很小的排序指标改善，尚不足以宣称稳定提升；直接混训则明确有害。"))
     B.append(("h2", "4.4错误分析与诊断"))
-    B.append(("p", f"错误集中在长尾。以LSTM为例，20条以上评分的396位用户AUC {sl('LSTM', '20+', 'auc'):.3f}、NDCG@10 {sl('LSTM', '20+'):.3f}，整体指标主要由他们支撑；5–19条的125位用户NDCG@10为{sl('LSTM', '5-19'):.3f}；1–4条的65位只有{sl('LSTM', '1-4'):.3f}；未在训练集出现的24部电影AUC {sl('LSTM', '0', 'auc'):.3f}、NDCG@10为0，接近随机猜测。测试正样本的流行度分布为24、65、125、396，前三个长尾档合计214位用户（35%），却贡献了绝大部分误差。"))
+    B.append(("p", f"错误集中在长尾。以LSTM为例，测试目标在训练集有20条以上评分的396位用户AUC {sl('LSTM', '20+', 'auc'):.3f}、NDCG@10 {sl('LSTM', '20+'):.3f}，整体指标主要由他们支撑；目标有5–19条训练评分的125位用户NDCG@10为{sl('LSTM', '5-19'):.3f}；目标只有1–4条的65位仅{sl('LSTM', '1-4'):.3f}；目标未在训练集出现的24部电影AUC {sl('LSTM', '0', 'auc'):.3f}、NDCG@10为0，接近随机猜测。测试正样本的流行度分布为24、65、125、396，前三个长尾档合计214位用户（35%），却贡献了绝大部分误差。"))
     B.append(("p", f"时间戳并列是另一处干扰。94位最后两条评分同秒的用户，LSTM的NDCG@10为{sl('LSTM', 'tied'):.3f}，516位无并列用户为{sl('LSTM', 'untied'):.3f}；Fusion-LSTM为{sl('FusionLSTM', 'tied'):.3f}与{sl('FusionLSTM', 'untied'):.3f}。并列组高约0.13，可能因为同一批补评中相邻两条本就相近，序列模型更容易猜中。剔除并列组后LSTM仍最好、Fusion-LSTM仍高0.027，主结论不变，但0.497的总体NDCG中有一段来自较容易的并列样本。"))
 
     if FULL is not None:
@@ -390,16 +393,18 @@ def blocks():
                 rows6.append([names[k], f"{r['full_hr@10']:.4f}", f"{r['full_map@10']:.4f}",
                               f"{r['full_ndcg@10']:.4f}", f"{int(r['median_rank'])}"])
         fl, ll, gl = FULL.loc["FusionLSTM"], FULL.loc["LSTM"], FULL.loc["LSTM+GAN+FT"]
-        B.append(("p", f"作为稳健性检查，我把候选从100个扩大到全部9,724部电影，屏蔽训练与验证中已看过的物品后对唯一测试目标排序。指标随候选规模自然下降，但模型排序变了：MLP、1D-CNN、LSTM、SASRec、Fusion-LSTM与LSTM+GAN+FT的全量HR@10依次为0.0492、0.0426、0.0656、0.0541、0.0541、0.0689，NDCG@10依次为0.0196、0.0208、0.0294、0.0260、0.0238、0.0338。LSTM的两项都高于Fusion-LSTM，但Fusion-LSTM的中位排名{int(fl['median_rank'])}优于LSTM的{int(ll['median_rank'])}，它把目标整体向前推，却更少冲进前10；GAN预训练微调的LSTM反而最好，HR@10为{gl['full_hr@10']:.4f}、NDCG@10为{gl['full_ndcg@10']:.4f}。每100位用户只有约7位的测试电影进入全量Top-10，绝对水平仍然低。侧信息融合的收益依赖候选集构成，在大量缺少训练统计的冷门电影里，它的校准还不够。"))
-        B.append(("p", "最后给出一个真实的输出示例。按用户1最近5条评分（McHale\'s Navy 3分、Tombstone 5分、¡Three Amigos! 4分、Back to the Future Part III 4分、20 Dates 4分），Fusion-LSTM在全部未看过的电影中给出的Top-10依次为Top Gun (1986)、The Cell (2000)、The Perfect Storm (2000)、Bill & Ted\'s Excellent Adventure (1989)、Unbreakable (2000)、Field of Dreams (1989)、The Karate Kid, Part II (1986)、Rocky IV (1985)、Star Trek: Insurrection (1998)、The Breakfast Club (1985)。列表集中在80至90年代的动作、冒险、喜剧与科幻片，与该用户近期偏好的西部片、喜剧片方向一致。单户示例只作直观检查，模型优劣以统计表为准。"))
+        HR_LIST = "、".join(f"{FULL.loc[k]['full_hr@10']:.4f}" for k in order if k in FULL.index)
+        ND_LIST = "、".join(f"{FULL.loc[k]['full_ndcg@10']:.4f}" for k in order if k in FULL.index)
+        B.append(("p", f"作为稳健性检查，我把候选从100个扩大到全部9,724部电影，屏蔽训练与验证中已看过的物品后对唯一测试目标排序。指标随候选规模自然下降，但模型排序变了：MLP、1D-CNN、LSTM、SASRec、Fusion-LSTM与LSTM+GAN+FT的全量HR@10依次为{HR_LIST}，NDCG@10依次为{ND_LIST}。LSTM的两项都高于Fusion-LSTM，但Fusion-LSTM的中位排名{int(fl['median_rank'])}优于LSTM的{int(ll['median_rank'])}，它把目标整体向前推，却更少冲进前10；GAN预训练微调的LSTM反而最好，HR@10为{gl['full_hr@10']:.4f}、NDCG@10为{gl['full_ndcg@10']:.4f}。每100位用户只有约7位的测试电影进入全量Top-10，绝对水平仍然低。侧信息融合的收益依赖候选集构成，在大量缺少训练统计的冷门电影里，它的校准还不够。"))
+        B.append(("p", "最后给出一个真实的输出示例。按用户1最近5条评分（McHale\'s Navy 3分、Tombstone 5分、¡Three Amigos! 4分、Back to the Future Part III 4分、20 Dates 4分），Fusion-LSTM在全部未看过的电影中给出的Top-10依次为Top Gun (1986)、The Cell (2000)、The Perfect Storm (2000)、Bill & Ted\'s Excellent Adventure (1989)、Unbreakable (2000)、Field of Dreams (1989)、The Karate Kid, Part II (1986)、Rocky IV (1985)、Star Trek: Insurrection (1998)、The Breakfast Club (1985)。10部中有7部为80至90年代作品，其余3部为2000年上映；题材以动作、冒险、喜剧与科幻为主，与该用户近期偏好的西部片、喜剧片方向一致。单户示例只作直观检查，模型优劣以统计表为准。"))
 
     # ---------------- 5 ----------------
     B.append(("h1", "五、讨论与改进"))
-    B.append(("p", "实验有三处局限。评测给每户1正99负的固定候选，负样本全局均匀抽取，既未按热度分层也未加入难负样本；真实系统要在近万部电影上全量排序，本文数字适合模型间相对比较，不宜直接当作上线指标。每户只有1个正样本，单条样本波动大，因此本文用配对bootstrap给出置信区间。MovieLens-Small的610位用户每人至少20条评分，结论不能直接推广到新用户。改进方向包括：SASRec加入更强正则或缩小注意力维度；1D-CNN加残差与位置感知池化；融合模型在评分数为0时用缺失标记并屏蔽物品ID分支，只靠题材与年份；利用1,589个文本标签或片名经预训练语言模型编码补足冷启动；GAN解码时用物品嵌入做近邻精修或改用扩散模型，减少64簇粒度对系列片、导演等细粒度偏好的抹平。四个模型与两个扩展共用数据、候选、早停与指标代码，Notebook可复现全部流程。"))
+    B.append(("p", "实验有三处局限。评测给每位用户1正99负的固定候选，负样本全局均匀抽取，既未按热度分层也未加入难负样本；真实系统要在近万部电影上全量排序，本文数字适合模型间相对比较，不宜直接当作上线指标。每位用户只有1个正样本，单条样本波动大，因此本文用配对bootstrap给出置信区间。MovieLens-Small的610位用户每人至少20条评分，结论不能直接推广到新用户。改进方向包括：SASRec加入更强正则或缩小注意力维度；1D-CNN加残差与位置感知池化；融合模型在评分数为0时用缺失标记并屏蔽物品ID分支，只靠题材与年份；利用1,589个文本标签或片名经预训练语言模型编码补足冷启动；GAN解码时用物品嵌入做近邻精修或改用扩散模型，减少64簇粒度对系列片、导演等细粒度偏好的抹平。四个模型与两个扩展共用数据、候选、早停与指标代码，Notebook可复现全部流程。"))
 
     # ---------------- 6 ----------------
     B.append(("h1", "六、结论"))
-    B.append(("p", f"本文在MovieLens-Small上按统一的时间留一协议比较了四种课程范围内的序列推荐模型。LSTM的测试AUC为{r4(lstm['test']['auc'])}、MAP@10为{r4(lstm['test']['map@10'])}、NDCG@10为{r4(lstm['test']['ndcg@10'])}，在四种模型中最好，且相对MLP的提升在配对bootstrap下显著；1D-CNN与SASRec各有优势，但前者提升不显著、后者过拟合较早。侧信息融合把AUC提高到{r4(FUS['test']['auc'])}、NDCG@10提高到{r4(FUS['test']['ndcg@10'])}，提升主要落在有少量训练反馈的长尾物品上。GAN合成评分序列在评分、题材与流行度分布上接近真实数据，但直接混训有害，两阶段预训练加微调只带来小幅且不显著的排序增益，整体收益远小于侧信息融合。所有代码、日志、结果表与Notebook已开源在{REPO_URL}。"))
+    B.append(("p", f"本文在MovieLens-Small上按统一的时间留一协议比较了四种课程范围内的序列推荐模型。LSTM的测试AUC为{r4(lstm['test']['auc'])}、MAP@10为{r4(lstm['test']['map@10'])}、NDCG@10为{r4(lstm['test']['ndcg@10'])}，四项指标均最好；相对MLP，NDCG@10与MAP@10的提升在配对bootstrap下显著，AUC差异不显著。1D-CNN与MLP基本持平，SASRec略高于MLP但差异不显著，且验证指标较早见顶。侧信息融合把AUC提高到{r4(FUS['test']['auc'])}、NDCG@10提高到{r4(FUS['test']['ndcg@10'])}，提升主要落在有少量训练反馈的长尾物品上。GAN合成评分序列在评分、题材与流行度分布上接近真实数据，但直接混训有害，两阶段预训练加微调只带来小幅且不显著的排序增益，整体收益远小于侧信息融合。所有代码、日志、结果表与Notebook已开源在{REPO_URL}。"))
 
     # ---------------- refs ----------------
     B.append(("h1", "参考文献"))
@@ -418,8 +423,51 @@ def blocks():
     return B
 
 
+def add_page_footer(doc) -> None:
+    """Centred footer: page number over total pages, e.g. "第 3 页 共 6 页"."""
+    footer = doc.sections[0].footer
+    footer.is_linked_to_previous = False
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.line_spacing = Pt(12)
+    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+
+    def _run(text=None):
+        r = p.add_run(text) if text is not None else p.add_run()
+        set_run_font(r, size=9.0)
+        return r
+
+    _run("第 ")
+    fld_begin = OxmlElement("w:fldChar"); fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText"); instr.set(qn("xml:space"), "preserve"); instr.text = " PAGE "
+    fld_sep = OxmlElement("w:fldChar"); fld_sep.set(qn("w:fldCharType"), "separate")
+    r = _run(); r._r.append(fld_begin); r._r.append(instr); r._r.append(fld_sep)
+    _run("1")
+    fld_end = OxmlElement("w:fldChar"); fld_end.set(qn("w:fldCharType"), "end")
+    _run()._r.append(fld_end)
+    _run(" 页 共 ")
+    fld_begin = OxmlElement("w:fldChar"); fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText"); instr.set(qn("xml:space"), "preserve"); instr.text = " NUMPAGES "
+    fld_sep = OxmlElement("w:fldChar"); fld_sep.set(qn("w:fldCharType"), "separate")
+    r = _run(); r._r.append(fld_begin); r._r.append(instr); r._r.append(fld_sep)
+    _run("6")
+    fld_end = OxmlElement("w:fldChar"); fld_end.set(qn("w:fldCharType"), "end")
+    _run()._r.append(fld_end)
+    _run(" 页")
+
+
 def build():
     doc = Document()
+    cp = doc.core_properties
+    cp.title = "基于用户评分序列的电影个性化推荐预测"
+    cp.author = "潘佳威 吴香炬 周志泽 刘泽军 陈孝游 刘广"
+    cp.last_modified_by = "潘佳威"
+    cp.subject = "深度学习期末小组报告"
+    cp.keywords = "序列推荐; MovieLens; LSTM; SASRec; 侧信息融合; GAN"
+    cp.comments = ""
+    cp.category = "课程报告"
     sec = doc.sections[0]
     sec.page_width = Inches(8.5)
     sec.page_height = Inches(11)
@@ -460,6 +508,7 @@ def build():
     grid = sectPr.find(qn("w:docGrid"))
     if grid is not None:
         sectPr.remove(grid)
+    add_page_footer(doc)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(OUT))
     print("saved", OUT)

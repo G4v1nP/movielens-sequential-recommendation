@@ -2,7 +2,7 @@
 
 Course final project for Deep Learning, Software Engineering class 2. The task is to predict the next movie a user will rate and return a Top-10 list from the user's rating history. Four PyTorch models are compared under one protocol, followed by two extensions: side-information fusion and GAN-based synthetic sequence augmentation.
 
-All models use the same temporal leave-one-out split, the same 1-positive/99-negative candidate lists, and the same validation-based early stopping. Test numbers are reported once from the best validation checkpoint.
+All models use the same temporal leave-one-out split and the same 1-positive/99-negative candidate lists. Every test number is reported once, from the checkpoint with the best validation NDCG@10.
 
 ## Results
 
@@ -11,7 +11,7 @@ Test set: 610 users, one held-out last rating per user, 100 candidates per user.
 | Model | Params | Val NDCG@10 | Test AUC | MAP@10 | NDCG@10 | HR@10 |
 |---|---:|---:|---:|---:|---:|---:|
 | MostPop | - | - | 0.8317 | 0.2690 | 0.3483 | 0.6066 |
-| MLP | 347,329 | 0.4463 | 0.8825 | 0.3569 | 0.4399 | 0.7049 |
+| MLP | 347,329 | 0.4577 | 0.8867 | 0.3842 | 0.4652 | 0.7246 |
 | 1D-CNN | 651,832 | 0.4703 | 0.8867 | 0.3734 | 0.4567 | 0.7246 |
 | LSTM | 662,104 | 0.5239 | 0.8951 | 0.4129 | 0.4974 | 0.7656 |
 | SASRec-lite | 697,560 | 0.4855 | 0.8907 | 0.3950 | 0.4747 | 0.7279 |
@@ -30,7 +30,7 @@ The main protocol ranks 100 candidates. As a sanity check, every model also rank
 
 | Model | HR@10 | MAP@10 | NDCG@10 | Median rank of target |
 |---|---:|---:|---:|---:|
-| MLP | 0.0492 | 0.0111 | 0.0196 | 291 |
+| MLP | 0.0590 | 0.0123 | 0.0228 | 278 |
 | 1D-CNN | 0.0426 | 0.0143 | 0.0208 | 300 |
 | LSTM | 0.0656 | 0.0187 | 0.0294 | 240 |
 | SASRec-lite | 0.0541 | 0.0176 | 0.0260 | 266 |
@@ -72,7 +72,7 @@ scripts/                  Experiment, analysis and figure scripts
 notebooks/                Executed end-to-end notebook
 results/                  Metrics, logs, bootstrap results, case study CSVs
 figures/                  PNG and SVG figures
-report/                   Course report (.docx) and team form
+report/                   Course report (DOCX/PDF), team form and build scripts
 ```
 
 ## Quick start
@@ -96,7 +96,7 @@ python scripts/run_baseline.py
 bash scripts/run_all.sh
 ```
 
-The expected files are 100,836 ratings, 610 users and 9,724 rated movies with 3,683 tags. `scripts/explore_data.py` prints these counts and stops if the split cannot be built.
+The expected files are 100,836 ratings, 610 users and 9,724 rated movies with 3,683 tags. `scripts/explore_data.py` prints these counts together with the split sizes and writes `results/eda_stats.json`.
 
 The full pipeline takes about an hour on an Apple M3 with MPS: four core models (about 10 minutes each, MLP is under a minute), GAN training (about 8 minutes), Fusion-LSTM (about 5 minutes), two augmentation runs (about 6 to 12 minutes each), and short two-stage fine-tuning runs (about 2 minutes each). All seeds are fixed to 42.
 
@@ -109,7 +109,7 @@ The written report and team form are in `report/` (DOCX and PDF, Chinese), match
 1. Sort each user's ratings by timestamp. Ties keep the original CSV row order. Last rating = test, second last = validation, the rest = training.
 2. Each user gets 100 candidates for validation and another 100 for test: 1 positive plus 99 negatives sampled without replacement from items the user never rated in train, validation or test. All models share these rows.
 3. Item index and user index are 0-based internally; `userId - 1` maps users to 0..609.
-4. Training uses Adam (lr 1e-3, weight decay 1e-5), batch 256 (1024 for MLP), 4 negatives per positive, max sequence length 50, and early stopping on validation NDCG@10 with patience 5.
+4. Training uses Adam (lr 1e-3, weight decay 1e-5), batch 256 (1024 for MLP), 4 negatives per positive, max sequence length 50, and early stopping on validation NDCG@10 with patience 5. The MLP is the one exception: its validation curve sits on a plateau for the first nine epochs, so it is trained for the full 30 epochs and the best validation checkpoint is kept.
 5. AUC is the mean of per-user ROC-AUC over the 100 candidates. With one positive per user, if the positive sits at rank r <= 10 then AP = 1/r and NDCG = 1/log2(r+1); otherwise both are 0.
 
 Two data quirks are reported in the paper: 94 of 610 users have their last two ratings in the same second (ties are broken by CSV row order), and these users score higher than the rest (LSTM NDCG@10 0.608 vs 0.477). Results on the 516 tie-free users keep the same model order.

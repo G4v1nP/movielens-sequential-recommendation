@@ -1,0 +1,9 @@
+{
+  "n_synth_used": 610,
+  "n_real_users": 610,
+  "synth610_coverage": 0.3770271666150191,
+  "real610_coverage": 0.363598801776676,
+  "synth_mean_rating": 3.5440125,
+  "real_tail_mean_rating": 3.6275396890680267,
+  "train_mean_rating": 3.4994027063925475
+}

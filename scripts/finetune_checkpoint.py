@@ -21,10 +21,11 @@ def main():
     ap.add_argument("--tag", default="LSTM+GAN+FT")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--device", default="auto")
     args = ap.parse_args()
     ds = build_dataset()
     s = train_sequence_model(args.base_model, ds, epochs=args.epochs, patience=args.epochs,
-                             lr=args.lr, device="mps", tag=args.tag, init_checkpoint=args.init)
+                             lr=args.lr, device=args.device, tag=args.tag, init_checkpoint=args.init)
     print(s["test"])
 
 

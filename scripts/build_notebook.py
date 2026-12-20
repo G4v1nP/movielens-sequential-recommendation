@@ -53,7 +53,7 @@ from seqrec.models import (MLPRecommender, CNN1DRecommender, LSTMRecommender,
                            SASRecRecommender, count_parameters)
 from seqrec.trainer import train_mlp, train_sequence_model, get_device
 
-print("repository :", ROOT)
+print("repository :", ROOT.name)
 print("torch      :", torch.__version__)
 print("device     :", get_device())
 print("seed       :", config.SEED)"""))
@@ -140,7 +140,7 @@ show_fig("architecture.png", 720)"""))
 
 cells.append(md("""## 5. 训练与评估演示（短程）
 
-下面用与正式实验完全相同的训练函数做一次短程演示（轮数减少，只为展示训练循环、验证选模与测试评估链路）。正式实验使用 30 轮、验证集 NDCG@10 早停（patience=5），结果见第 6 节与 `results/model_comparison.csv`。"""))
+下面用与正式实验完全相同的训练函数做一次短程演示（轮数减少，只为展示训练循环、验证选模与测试评估链路）。正式实验训练 30 轮：序列模型按验证集 NDCG@10 早停（patience=5），MLP 的验证曲线前 9 轮处于平台，固定训练 30 轮取验证最优。结果见第 6 节与 `results/model_comparison.csv`。"""))
 
 cells.append(code("""t0 = time.time()
 demo = {}
@@ -203,16 +203,32 @@ for tag in ["LSTM+GAN+FT", "LSTM+Rand+FT"]:
 
 cells.append(md("""## 7. 复现方式
 
+完整流水线可一步运行（设备自动选择 CUDA / MPS / CPU，可用 `SEQREC_DEVICE=cpu` 强制 CPU）：
+
 ```bash
 pip install -r requirements.txt
+bash scripts/run_all.sh
+```
+
+`scripts/run_all.sh` 依次执行以下步骤，也可单独运行：
+
+```bash
 export PYTHONPATH=src
 python scripts/explore_data.py
 python scripts/run_baseline.py
-python scripts/run_models.py --models MLP,CNN1D,LSTM,SASRec --epochs 30
-python scripts/run_gan.py --steps 1500 --n-synth 2000
-python scripts/run_gan_augmentation.py --base-model LSTM --mode both --n-synth 2000
-python scripts/run_models.py --models FusionLSTM --epochs 30
-python scripts/analyze_results.py
+python scripts/run_models.py --models MLP --epochs 30 --patience 30
+python scripts/run_models.py --models CNN1D,LSTM,SASRec --epochs 30 --patience 5
+python scripts/run_gan.py --steps 1500 --n-synth 2000 --lr 3e-4 --d-steps 5
+python scripts/run_models.py --models FusionLSTM --epochs 30 --patience 5
+python scripts/run_gan_augmentation.py --base-model LSTM --mode both --n-synth 1000 --epochs 30
+python scripts/finetune_checkpoint.py --base-model LSTM --init LSTM+GAN --tag LSTM+GAN+FT --epochs 10 --lr 3e-4
+python scripts/finetune_checkpoint.py --base-model LSTM --init LSTM+Rand --tag LSTM+Rand+FT --epochs 10 --lr 3e-4
+python scripts/analyze_results.py --reference MLP
+python scripts/extra_stats.py
+python scripts/full_catalog_eval.py
+python scripts/gan_equal_count.py
+python scripts/make_result_figures.py
+python scripts/make_architecture.py
 ```
 
 完整设置、结果表与误差分析见 `report/` 中的课程报告。"""))

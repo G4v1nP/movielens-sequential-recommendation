@@ -31,7 +31,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-model", default="LSTM")
     ap.add_argument("--mode", default="gan", choices=["gan", "control", "both"])
-    ap.add_argument("--n-synth", type=int, default=2000)
+    # 1,000 synthetic sequences is the setting used for the reported runs.
+    ap.add_argument("--n-synth", type=int, default=1000)
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--seed", type=int, default=config.SEED)

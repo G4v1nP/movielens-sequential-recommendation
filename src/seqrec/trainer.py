@@ -146,8 +146,9 @@ def score_candidates_seq(model, dataset: SequenceDataset, split: str, device: to
                          max_len: int = config.MAX_SEQ_LEN) -> np.ndarray:
     cand = dataset.candidates[dataset.candidates["split"] == split].reset_index(drop=True)
     h = encode_users(model, dataset, split, device, max_len)
-    users = torch.from_numpy(cand["user_idx"].to_numpy(dtype=np.int64))
-    items = torch.from_numpy(cand["item_idx"].to_numpy(dtype=np.int64))
+    # torch.tensor copies the pandas buffers; from_numpy would warn on read-only arrays.
+    users = torch.tensor(cand["user_idx"].to_numpy(dtype=np.int64))
+    items = torch.tensor(cand["item_idx"].to_numpy(dtype=np.int64))
     scores = []
     for start in range(0, len(cand), 8192):
         u = users[start:start + 8192].to(device)
@@ -159,9 +160,12 @@ def score_candidates_seq(model, dataset: SequenceDataset, split: str, device: to
 @torch.no_grad()
 def score_candidates_mlp(model: MLPRecommender, dataset: SequenceDataset, split: str,
                          device: torch.device) -> np.ndarray:
+    # Eval mode matters: the MLP has dropout, and scoring must be deterministic.
+    model.eval()
     cand = dataset.candidates[dataset.candidates["split"] == split].reset_index(drop=True)
-    users = torch.from_numpy(cand["user_idx"].to_numpy(dtype=np.int64))
-    items = torch.from_numpy(cand["item_idx"].to_numpy(dtype=np.int64))
+    # torch.tensor copies the pandas buffers; from_numpy would warn on read-only arrays.
+    users = torch.tensor(cand["user_idx"].to_numpy(dtype=np.int64))
+    items = torch.tensor(cand["item_idx"].to_numpy(dtype=np.int64))
     scores = []
     for start in range(0, len(cand), 8192):
         u = users[start:start + 8192].to(device)
