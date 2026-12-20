@@ -37,7 +37,7 @@ The main protocol ranks 100 candidates. As a sanity check, every model also rank
 | Fusion-LSTM | 0.0541 | 0.0147 | 0.0238 | 203 |
 | LSTM + GAN pretrain + real fine-tune | **0.0689** | **0.0235** | **0.0338** | 233 |
 
-The ranking changes. Fusion-LSTM has a better median rank than LSTM (203 vs 240) but fewer targets reach the top 10, and the augmented LSTM is best under this setting. The side-information gain therefore depends on the candidate pool; it helps among short candidate lists with many rare items and is less reliable when all cold items compete at once.
+The ranking changes. Fusion-LSTM has a better median rank than LSTM (203 vs 240) but fewer targets reach the top 10, and the augmented LSTM is best under this setting. The MLP baseline also moves up: its HR@10 of 0.0590 is above 1D-CNN, SASRec and Fusion-LSTM, while its NDCG@10 of 0.0228 shows that its hits sit further down the list. The side-information gain therefore depends on the candidate pool; it helps among short candidate lists with many rare items and is less reliable when all cold items compete at once.
 
 ## Models
 
@@ -52,7 +52,7 @@ The ranking changes. Fusion-LSTM has a better median rank than LSTM (203 vs 240)
 
 ![Test metrics](figures/model_comparison.svg)
 
-The report in `report/` carries the full set of figures: exploratory plots, the four-model architecture, training curves, cold-start slices, GAN distribution checks and the Top-10 case study. PNG and SVG copies live in `figures/`.
+The report in `report/` uses four of them (the activity/long-tail plot, the model architecture, training curves and GAN diagnostics) together with five tables. The remaining charts, including the model comparison above, cold-start slices and the GAN augmentation comparison, live in `figures/` as PNG and SVG.
 
 ## Repository layout
 
@@ -98,7 +98,7 @@ bash scripts/run_all.sh
 
 The expected files are 100,836 ratings, 610 users and 9,724 rated movies with 3,683 tags. `scripts/explore_data.py` prints these counts together with the split sizes and writes `results/eda_stats.json`.
 
-The full pipeline takes about an hour on an Apple M3 with MPS: four core models (about 10 minutes each, MLP is under a minute), GAN training (about 8 minutes), Fusion-LSTM (about 5 minutes), two augmentation runs (about 6 to 12 minutes each), and short two-stage fine-tuning runs (about 2 minutes each). All seeds are fixed to 42.
+The full pipeline takes about an hour on an Apple M3 with MPS: four core models (about 10 minutes each, MLP is under a minute), GAN training (about 8 minutes), Fusion-LSTM (about 5 minutes), two augmentation runs (about 6 to 12 minutes each), and short two-stage fine-tuning runs (about 2 minutes each). All seeds are fixed to 42. On MPS a few kernels are non-deterministic, so a fresh run can differ in the third decimal of NDCG@10; the files in `results/` are the reported run.
 
 To inspect the workflow without rerunning everything, open `notebooks/movielens_sequential_recommendation.ipynb`. It loads the data, shows the split and candidate construction, checks the metrics, builds all four models, runs a short training demo, then shows the full experiment tables and figures. Demo artifacts are cleaned up at the end so `results/` keeps only the reported runs.
 

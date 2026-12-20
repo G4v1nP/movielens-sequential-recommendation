@@ -8,4 +8,4 @@ Place the three MovieLens-Small files in `data/raw/`:
 
 They are distributed by GroupLens: https://files.grouplens.org/datasets/movielens/ml-latest-small.zip
 
-The CSVs are not committed to this repository because of their size.
+The CSVs are excluded from the GitHub repository (see `.gitignore`) because of their size, and are included in the course submission archive instead.
