@@ -129,7 +129,7 @@ Two data quirks are reported in the paper: 94 of 610 users have their last two r
 | Leader | 潘佳威 | 121052024042 |
 | Member | 吴香炬 | 121052024061 |
 | Member | 周志泽 | 121052024055 |
-| Member | 刘泽军 | 121052024062 |
+| Member | 陈龙坤 | 121052024054 |
 | Member | 陈孝游 | 121052024044 |
 | Member | 刘广 | 121052024065 |
 

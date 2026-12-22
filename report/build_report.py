@@ -262,7 +262,7 @@ def blocks():
     B = []
     B.append(("title", "基于用户评分序列的电影个性化推荐预测"))
     B.append(("info", "课程 深度学习　　专业 软件工程　　班级 软工2班　　组长 潘佳威（121052024042）"))
-    B.append(("info", "组员 吴香炬 周志泽 刘泽军 陈孝游 刘广　　日期 2026年12月20日"))
+    B.append(("info", "组员 吴香炬 周志泽 陈龙坤 陈孝游 刘广　　日期 2026年12月20日"))
     B.append(("info_link", "开源地址 " + REPO_URL))
 
     # ---------------- 1 ----------------
@@ -462,7 +462,7 @@ def build():
     doc = Document()
     cp = doc.core_properties
     cp.title = "基于用户评分序列的电影个性化推荐预测"
-    cp.author = "潘佳威 吴香炬 周志泽 刘泽军 陈孝游 刘广"
+    cp.author = "潘佳威 吴香炬 周志泽 陈龙坤 陈孝游 刘广"
     cp.last_modified_by = "潘佳威"
     cp.subject = "深度学习期末小组报告"
     cp.keywords = "序列推荐; MovieLens; LSTM; SASRec; 侧信息融合; GAN"
